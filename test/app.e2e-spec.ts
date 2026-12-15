@@ -1,29 +1,14 @@
-import { HttpStatus, INestApplication, ValidationPipe } from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
+import { HttpStatus, INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
+import { createTestApp } from './create-test-app.js';
 
-describe('Health - /health', () => {
+describe('App', () => {
   let app: INestApplication<App>;
   let httpServer: App;
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    // A test app does not go through main.ts, so the pipe is set again here
-    // with the same options.
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
-    await app.init();
+    app = await createTestApp();
     httpServer = app.getHttpServer();
   });
 
@@ -37,5 +22,13 @@ describe('Health - /health', () => {
       .expect(HttpStatus.OK);
 
     expect(body).toEqual({ status: 'ok', database: 'up' });
+  });
+
+  it('Serves Swagger UI [GET /api]', async () => {
+    const { text } = await request(httpServer)
+      .get('/api')
+      .expect(HttpStatus.OK);
+
+    expect(text).toContain('swagger-ui');
   });
 });
