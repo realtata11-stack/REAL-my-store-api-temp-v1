@@ -104,6 +104,9 @@ describe('Categories - /products/categories', () => {
         where: { slug: 'groceries' },
         data: { slug: 'changed' },
       });
+      await prisma.product.deleteMany({
+        where: { categorySlug: 'furniture' },
+      });
       await prisma.category.delete({ where: { slug: 'furniture' } });
 
       await seed(prisma);

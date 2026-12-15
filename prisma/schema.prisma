@@ -13,10 +13,50 @@ datasource db {
 }
 
 model Category {
-  id       Int    @id @default(autoincrement())
-  slug     String @unique
+  id       Int       @id @default(autoincrement())
+  slug     String    @unique
   name     String
   url      String
   // The place in prisma/seed-data/categories.json, from 0. Lists sort by it.
   position Int
+  products Product[]
+}
+
+model Product {
+  // The id in prisma/seed-data/products.json. The database never generates one.
+  id                  Int      @id
+  title               String
+  description         String
+  brand               String?
+  price               Decimal  @db.Decimal(10, 2)
+  discountPercentage  Float
+  // The shop's own rating. It is not the average of the reviews.
+  rating              Float
+  stock               Int
+  sku                 String
+  availabilityStatus  String
+  shippingInformation String
+  warrantyInformation String
+  images              String[]
+  thumbnail           String
+  category            Category @relation(fields: [categorySlug], references: [slug])
+  categorySlug        String
+  reviews             Review[]
+
+  @@index([categorySlug])
+}
+
+model Review {
+  id           Int      @id @default(autoincrement())
+  rating       Int
+  comment      String
+  date         DateTime @db.Timestamptz(3)
+  reviewerName String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId    Int
+  // The place in the product's list in the file, from 0. The reviews of a
+  // product share one date, so only this keeps their order.
+  position     Int
+
+  @@unique([productId, position])
 }

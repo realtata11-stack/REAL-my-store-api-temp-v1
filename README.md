@@ -27,7 +27,7 @@ npm run start:dev
 | `npx prisma migrate dev` | สร้างตารางในฐานข้อมูล dev จาก migration ใน `prisma/migrations/` รันอีกครั้งเมื่อมี migration ใหม่ |
 | `npx prisma generate` | สร้าง Prisma Client ให้ตรงกับ schema ปัจจุบัน |
 | `npm run build` | compile โค้ดไปที่ `dist/` ต้องรันก่อน seed เพราะ seed รันจาก `dist/` |
-| `npx prisma db seed` | ใส่หมวดสินค้าจาก `prisma/seed-data/` ลงฐานข้อมูล dev รันซ้ำได้ ค่าหมวดในฐานข้อมูลจะกลับมาตรงกับไฟล์ และหมวดที่ไม่มีในไฟล์จะถูกลบ |
+| `npx prisma db seed` | ใส่หมวด สินค้า และรีวิวจาก `prisma/seed-data/` ลงฐานข้อมูล dev รันซ้ำได้ ค่าในฐานข้อมูลจะกลับมาตรงกับไฟล์ และหมวด สินค้า หรือรีวิวที่ไม่มีในไฟล์จะถูกลบ |
 | `npm run start:dev` | รัน API ที่ port 3000 ใน watch mode |
 
 ถ้า terminal ของคุณไม่มีคำสั่ง `cp` ให้คัดลอกไฟล์ `.env.example` แล้วตั้งชื่อไฟล์ใหม่ว่า `.env`
