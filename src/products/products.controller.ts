@@ -1,12 +1,14 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
 } from '@nestjs/swagger';
 import { CategoryDto } from './dto/category.dto.js';
 import { PaginationQueryDto } from './dto/pagination-query.dto.js';
+import { ProductDetailDto } from './dto/product-detail.dto.js';
 import { ProductListDto } from './dto/product-list.dto.js';
 import { ProductsService } from './products.service.js';
 
@@ -44,5 +46,15 @@ export class ProductsController {
     @Query() query: PaginationQueryDto,
   ): Promise<ProductListDto> {
     return this.productsService.findProducts(query, slug);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get a product with its reviews' })
+  @ApiParam({ name: 'id', schema: { type: 'integer' }, example: 1 })
+  @ApiOkResponse({ type: ProductDetailDto })
+  @ApiNotFoundResponse({ description: 'No product has this id' })
+  // A string: as a number, the ValidationPipe would turn "1e1" into 10.
+  findProduct(@Param('id') id: string): Promise<ProductDetailDto> {
+    return this.productsService.findProduct(id);
   }
 }

@@ -70,6 +70,31 @@ function toListed(product: ProductInFile): unknown {
   );
 }
 
+// What the detail of a product of the file must hold.
+function toDetail(product: ProductInFile): unknown {
+  return {
+    ...(toListed(product) as object),
+    description: product.description,
+    stock: product.stock,
+    sku: product.sku,
+    availabilityStatus: product.availabilityStatus,
+    shippingInformation: product.shippingInformation,
+    warrantyInformation: product.warrantyInformation,
+    images: product.images,
+  };
+}
+
+async function getAllDetails(httpServer: App): Promise<unknown[]> {
+  const details: unknown[] = [];
+  for (const { id } of productsInFile) {
+    const response = await request(httpServer)
+      .get(`/products/${id}`)
+      .expect(HttpStatus.OK);
+    details.push(response.body);
+  }
+  return details;
+}
+
 describe('Product lists', () => {
   let app: INestApplication<App>;
   let httpServer: App;
@@ -259,31 +284,100 @@ describe('Product lists', () => {
     expect([...first.products, ...second.products]).toStrictEqual(
       productsInFile.map(toListed),
     );
-    // No endpoint shows these fields yet.
-    const stored = await prisma.product.findMany({ orderBy: { id: 'asc' } });
-    expect(stored).toMatchObject(
-      productsInFile.map(
-        ({
-          id,
-          description,
-          stock,
-          sku,
-          availabilityStatus,
-          shippingInformation,
-          warrantyInformation,
-          images,
-        }) => ({
-          id,
-          description,
-          stock,
-          sku,
-          availabilityStatus,
-          shippingInformation,
-          warrantyInformation,
-          images,
-        }),
-      ),
+    expect(await getAllDetails(httpServer)).toStrictEqual(
+      productsInFile.map(toDetail),
     );
     expect(await prisma.review.count()).toBe(582);
+  });
+});
+
+describe('Product detail - /products/{id}', () => {
+  let app: INestApplication<App>;
+  let httpServer: App;
+
+  beforeAll(async () => {
+    app = await createTestApp();
+    httpServer = app.getHttpServer();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('Gives all 194 products as in the file [GET /products/{id}]', async () => {
+    const details = await getAllDetails(httpServer);
+
+    expect(details).toHaveLength(194);
+    // toStrictEqual also fails on a brand that is null and on any extra field.
+    expect(details).toStrictEqual(productsInFile.map(toDetail));
+  });
+
+  it.each([
+    '0',
+    '195',
+    '-1',
+    '1.5',
+    '1.0',
+    'abc',
+    '1abc',
+    '1e1',
+    '0x10',
+    '%20',
+    '%201',
+    '-2147483649',
+    '2147483647',
+    '2147483648',
+    '9'.repeat(30),
+    '9'.repeat(400),
+  ])('Answers 404 for id %s', async (id) => {
+    await request(httpServer)
+      .get(`/products/${id}`)
+      .expect(HttpStatus.NOT_FOUND);
+  });
+
+  it('Documents the parameter and responses', async () => {
+    const { body } = await request(httpServer).get('/api-json');
+    const { paths, components } = body as {
+      paths: Record<string, { get: Record<string, unknown> }>;
+      components: { schemas: Record<string, { required: string[] }> };
+    };
+
+    expect(paths['/products/{id}'].get).toMatchObject({
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'integer' },
+        },
+      ],
+      responses: {
+        200: {
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/ProductDetailDto' },
+            },
+          },
+        },
+        404: {},
+      },
+    });
+    // Every field but brand, which some products do not have.
+    expect(components.schemas.ProductDetailDto.required.toSorted()).toEqual([
+      'availabilityStatus',
+      'description',
+      'discountPercentage',
+      'id',
+      'images',
+      'price',
+      'rating',
+      'reviews',
+      'shippingInformation',
+      'sku',
+      'stock',
+      'thumbnail',
+      'title',
+      'warrantyInformation',
+    ]);
   });
 });
