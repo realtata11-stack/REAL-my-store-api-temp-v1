@@ -31,4 +31,20 @@ describe('App', () => {
 
     expect(text).toContain('swagger-ui');
   });
+
+  it('Documents the 5 requests of the brief [GET /api-json]', async () => {
+    const { body } = await request(httpServer)
+      .get('/api-json')
+      .expect(HttpStatus.OK);
+
+    expect(body).toMatchObject({
+      paths: {
+        '/products': { get: {} },
+        '/products/categories': { get: {} },
+        '/products/category/{slug}': { get: {} },
+        '/products/{id}': { get: {} },
+        '/carts/add': { post: {} },
+      },
+    });
+  });
 });

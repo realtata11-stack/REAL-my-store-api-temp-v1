@@ -42,7 +42,8 @@ const SEED_DATA = new URL('../../prisma/seed-data/', import.meta.url);
 const SEED_TIMEOUT_MS = 120_000;
 
 // Makes the categories, products and reviews match the files, whatever the
-// tables held before.
+// tables held before. Orders stay as they are: if a product that is not in the
+// files was ordered, the seed fails and changes nothing.
 export async function seed(prisma: PrismaClient): Promise<void> {
   const categories = await readSeedFile<CategoryInFile[]>('categories.json');
   const { products } = await readSeedFile<{ products: ProductInFile[] }>(

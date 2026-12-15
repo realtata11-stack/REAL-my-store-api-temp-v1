@@ -24,11 +24,11 @@ model Category {
 
 model Product {
   // The id in prisma/seed-data/products.json. The database never generates one.
-  id                  Int      @id
+  id                  Int         @id
   title               String
   description         String
   brand               String?
-  price               Decimal  @db.Decimal(10, 2)
+  price               Decimal     @db.Decimal(10, 2)
   discountPercentage  Float
   // The shop's own rating. It is not the average of the reviews.
   rating              Float
@@ -39,9 +39,10 @@ model Product {
   warrantyInformation String
   images              String[]
   thumbnail           String
-  category            Category @relation(fields: [categorySlug], references: [slug])
+  category            Category    @relation(fields: [categorySlug], references: [slug])
   categorySlug        String
   reviews             Review[]
+  orderItems          OrderItem[]
 
   @@index([categorySlug])
 }
@@ -59,4 +60,34 @@ model Review {
   position     Int
 
   @@unique([productId, position])
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  address   String
+  email     String
+  // Text, because a phone number starts with 0.
+  phone     String
+  // The sum of unitPrice x quantity of the items.
+  total     Decimal     @db.Decimal(20, 2)
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   Int
+  // A product that was ordered cannot be deleted.
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productId Int
+  // The title and price when the order was placed. They stay when the product
+  // changes.
+  title     String
+  unitPrice Decimal @db.Decimal(10, 2)
+  quantity  Int
+
+  @@unique([orderId, productId])
+  @@index([productId])
 }

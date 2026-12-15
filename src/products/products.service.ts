@@ -1,13 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
+import { MAX_INT } from '../prisma/max-int.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CategoryDto } from './dto/category.dto.js';
 import { PaginationQueryDto } from './dto/pagination-query.dto.js';
 import { ProductDetailDto } from './dto/product-detail.dto.js';
 import { ProductListDto } from './dto/product-list.dto.js';
-
-// The highest id that fits in the INTEGER column.
-const MAX_ID = 2_147_483_647;
 
 const LISTED_PRODUCT = {
   id: true,
@@ -83,7 +81,7 @@ export class ProductsService {
 }
 
 function isProductId(id: string): boolean {
-  return /^[1-9]\d*$/.test(id) && Number(id) <= MAX_ID;
+  return /^[1-9]\d*$/.test(id) && Number(id) <= MAX_INT;
 }
 
 // Turns a row of a list or of a detail into what the API answers.
