@@ -11,3 +11,12 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Category {
+  id       Int    @id @default(autoincrement())
+  slug     String @unique
+  name     String
+  url      String
+  // The place in prisma/seed-data/categories.json, from 0. Lists sort by it.
+  position Int
+}

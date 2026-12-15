@@ -7,6 +7,8 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    // Compiled by `npm run build`, so build before `npx prisma db seed`.
+    seed: "node dist/seed/main.js",
   },
   datasource: {
     url: process.env["DATABASE_URL"],
